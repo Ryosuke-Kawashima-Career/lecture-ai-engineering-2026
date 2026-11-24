@@ -12,6 +12,13 @@ from app.config import api_error_message
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 MAX_RESULTS = 3
+QUIZ_QUESTIONS = {
+    3: (
+        "AIエージェントの基本構造を構成する3つの要素は何ですか？",
+        "ツールの説明文や型ヒントは、モデルのツール利用にどう影響しますか？",
+        "取り消しにくい操作に対するガードレールを2つ挙げてください。",
+    ),
+}
 
 
 @cache
@@ -126,3 +133,25 @@ def search_graph(query: str) -> str:
         return json.dumps({"error": str(e)}, ensure_ascii=False)
     except APIError as e:
         return json.dumps({"error": api_error_message(e.code)}, ensure_ascii=False)
+
+def make_quiz(lecture: int) -> str:
+    """指定した回の講義内容をもとに、理解度を確認するクイズを作る。
+
+    lecture は1始まりの講義回。存在しない回が指定された場合は、利用可能な回を返す。
+    """
+    if lecture < 1:
+        return f"第{lecture}回は無効です。講義回は1以上を指定してください。"
+
+    path = DATA_DIR / "lectures" / f"{lecture:02d}.md"
+    if not path.is_file():
+        available = sorted(p.stem for p in (DATA_DIR / "lectures").glob("*.md"))
+        return f"第{lecture}回の資料はありません。用意されている回: {', '.join(available)}"
+
+    questions = QUIZ_QUESTIONS.get(lecture)
+    if questions is None:
+        prepared = ", ".join(str(number) for number in sorted(QUIZ_QUESTIONS))
+        return f"第{lecture}回のクイズはまだありません。クイズを用意している回: {prepared}"
+
+    numbered_questions = [f"{index}. {question}" for index, question in enumerate(questions, start=1)]
+    return f"第{lecture}回のクイズ\n" + "\n".join(numbered_questions)
+

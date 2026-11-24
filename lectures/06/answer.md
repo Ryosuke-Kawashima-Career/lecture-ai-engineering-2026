@@ -15,6 +15,62 @@
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
 - 取り組んだレベル：実装
-- やったこと：
+- やったこと：published `make_quiz` function for the MCP server and asked an edge case which makes a query about non-existent course material (quiz for lecture 99th).
 - 結果：
-- 気づき・疑問：
+when we ran the command `uv run python -m app.mcp_agent --list-tools`, we got the following response:
+```text
+[glossary_make_quiz]
+  指定した回の講義内容をもとに、理解度を確認するクイズを作る。
+  
+  lecture は1始まりの講義回。存在しない回が指定された場合は、利用可能な回を返す。
+  引数: {"lecture": {"title": "Lecture", "type": "integer"}}
+```
+This shows the tool has been correctly registered with its correct names and descriptions.
+Next we ran, the commands of `uv run python -m app.mcp_agent --trace "Create a quiz for Lecture 3."
+uv run python -m app.mcp_agent --trace "Create a quiz for Lecture 99."`
+The results were as follows:
+```text
+第3回の内容をもとに、理解度を確認するためのクイズを作成しました。ぜひ挑戦してみてください！
+
+---
+
+### 第3回 確認クイズ
+
+1. **AIエージェントの基本構造を構成する3つの要素は何ですか？**
+2. **ツールの説明文や型ヒントは、モデルのツール利用にどのような影響を与えますか？**
+3. **取り消しにくい操作に対するガードレールの具体例を2つ挙げてください。**
+
+---
+
+（関係する回：第3回）
+
+--- trace ---
+[tool call]   glossary_make_quiz({'lecture': 3})
+[tool return] glossary_make_quiz -> 第3回のクイズ
+1. AIエージェントの基本構造を構成する3つの要素は何ですか？
+2. ツールの説明文や型ヒントは、モデルのツール利用にどう影響しますか？
+3. 取り消しにくい操作に対するガードレールを2つ挙げてください。…
+[usage] 入力 5,645 tokens / 出力 128 tokens / モデル応答 2 回
+[server] glossary: コマンドで起動（uv run python -m app.mcp_server）
+[server] fetch: コマンドで起動（uvx mcp-server-fetch==2026.11.11 --no-readability-js）
+[server] aws: URL に接続（https://knowledge-mcp.global.api.aws）
+[model] gemini-3.5-flash-lite
+[tools] MCP サーバー（app/mcp_servers.json）
+第99回の講義資料は用意されていません。
+
+現在用意されている回は以下の通りです：
+- 第1回
+- 第2回
+- 第3回
+- 第4回
+- 第6回
+
+どの回のクイズを作成しますか？お気軽にお申し付けください！
+
+--- trace ---
+[tool call]   glossary_make_quiz({'lecture': 99})
+[tool return] glossary_make_quiz -> 第99回の資料はありません。用意されている回: 01, 02, 03, 04, 06…
+[usage] 入力 5,614 tokens / 出力 81 tokens / モデル応答 2 回
+```
+It detected the fact that there is no 99th class.
+- 気づき・疑問：we realized that the comprehensible descriptions can enhance the likelihood of correct tools being selected by the Agent. The first step up is to making it a rule to write docstrings in a designated manner such as the one recommended by Google (Google Docstring). 
