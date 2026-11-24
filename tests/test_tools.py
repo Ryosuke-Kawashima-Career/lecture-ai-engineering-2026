@@ -39,6 +39,23 @@ def test_lecture_summary():
     assert "まだありません" in tools.get_lecture_summary(99)
 
 
+def test_make_quiz_reports_unavailable_lecture():
+    message = tools.make_quiz(99)
+
+    assert "第99回" in message
+    assert "用意されている回" in message
+
+
+def test_make_quiz_returns_questions_for_prepared_lecture():
+    message = tools.make_quiz(3)
+
+    assert "第3回のクイズ" in message
+    assert "基本構造" in message
+    assert "ガードレール" in message
+    assert "1." in message
+    assert "2." in message
+
+
 def test_default_question_of_lecture1_is_answerable_from_glossary():
     """第1回の既定の質問（app.ask）は、第3回のエージェントが用語集で正しく答えられること。"""
     from app.ask import DEFAULT_QUESTION
