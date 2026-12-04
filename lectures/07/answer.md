@@ -100,8 +100,16 @@ x-amz-cf-id: 7i_iDgkNPzMKgK875WQh5L0xh2pwRM9J76X2I0grUL5YqZzjfOD7FA==
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+```text
+Queries / month: 100 people X 10 times X 30 days = 30000.
+Query: "usage": {"inputTokens": 13, "outputTokens": 512, "totalTokens": 525, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}
+```
 - AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+
+AI tool part: I calculated the amount of fees based on the model name and used tokens in the excercising part.
+This is the cost estimation: $3.71 a month at standard on-demand rates.
+My part: I configured the settings of the scenario of this system to get an estimate about expected queries per month.
+- 気づき・疑問：I realized that different types of tokens cost differently, so I thought that if we could reduce the output tokens by prompt-engineering or finetuning, we can increase the profits by reducing the cost of ai-use.
 
 ### 実装 の記録
 
