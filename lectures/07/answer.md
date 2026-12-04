@@ -4,23 +4,94 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：Changes to Outputs:
+  + api_gateway_url            = (known after apply)
+  + aws_account_id             = "<ACCOUNT_ID>"
+  + aws_region                 = "us-east-1"
+  + chat_api_endpoint          = (known after apply)
+  + chat_lambda_function_name  = "simplechat-chat"
+  + cloudfront_distribution_id = (known after apply)
+  + cloudfront_url             = (known after apply)
+  + model_id                   = "us.amazon.nova-lite-v1:0"
+  + user_pool_client_id        = (known after apply)
+  + user_pool_id               = (known after apply)
+  + website_bucket_name        = (known after apply)
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：website_bucket_name = "simplechat-web-1e4f1ef355afeeca6fc75adb2c"
+- STEP 4 の `cloudfront_distribution_id`："E1HV6DRJ6JRKU1"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
+content-type: application/json
+content-length: 26
+date: Fri, 04 Dec 2026 15:37:59 GMT
+x-amz-apigw-id: H3etsHINIAMEotw=
+x-amzn-requestid: 2404e8ea-b79a-4915-aefd-5098a813d7da
+access-control-allow-origin: *
+access-control-allow-headers: Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token
+x-amzn-errortype: UnauthorizedException
+x-cache: Error from cloudfront
+via: 1.1 b20b2466b25d82e16d99dbc5c99cfe3e.cloudfront.net (CloudFront)
+x-amz-cf-pop: BOM54-P1
+x-amz-cf-id: 7i_iDgkNPzMKgK875WQh5L0xh2pwRM9J76X2I0grUL5YqZzjfOD7FA==
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-04T15:39:41.541000+00:00 2026/12/04/[$LATEST]e25474ba955842d78980e912b5e2b3b9 Using model: us.amazon.nova-lite-v1:0
+2026-12-04T15:39:45.613000+00:00 2026/12/04/[$LATEST]e25474ba955842d78980e912b5e2b3b9 Bedrock response: {"output": {"message": {"content": [{"text": "Retrieval-Augmented Generation (RAG) and fine-tuning are both techniques used in the context of natural language processing and machine learning, particularly for improving the performance of language models on specific tasks or domains. However, they serve different purposes and operate in different ways:\n\n### Fine-Tuning\n\n**Definition:**  \nFine-tuning involves taking a pre-trained language model and training it further on a specific dataset that is more targeted to a particular task or domain. This dataset is usually smaller than the one used to pre-train the model.\n\n**How It Works:**  \n- **Pre-trained Model:** A language model is first trained on a large, diverse dataset (e.g., billions of words from the internet).\n- **Fine-Tuning Dataset:** The pre-trained model is then fine-tuned on a smaller, task-specific dataset. During this phase, the model's weights are adjusted to better fit the new data.\n- **Learning:** The model learns to generalize from the pre-trained knowledge while also adapting to the specifics of the fine-tuning dataset.\n\n**Pros:**  \n- Can significantly improve the model's performance on the specific task or domain.\n- Retains the general knowledge it gained during pre-training.\n\n**Cons:**  \n- Requires a substantial amount of task-specific data for effective fine-tuning.\n- May still suffer from issues like overfitting if the fine-tuning dataset is too small or not diverse enough.\n\n### Retrieval-Augmented Generation (RAG)\n\n**Definition:**  \nRAG is a method that combines retrieval-based and generation-based approaches. It aims to improve the contextual understanding and relevance of generated text by retrieving relevant documents or passages from a large corpus during inference.\n\n**How It Works:**  \n- **Document Retrieval:** When generating text, the model first retrieves relevant documents or passages from a large corpus that are contextually relevant to the input prompt.\n- **Generation:** The retrieved information is then used to augment the generation process. This can be done by feeding the retrieved text into the language model or by using it to influence the model's attention mechanism.\n- **Dynamic Information:** Unlike fine-tuning, RAG allows the model to access up-to-date information dynamically, without needing to retrain the model.\n\n**Pros:**  \n- Can incorporate up-to-date and dynamic information into the generation process.\n- Reduces the need for extensive fine-tuning on specific datasets.\n- Can be more flexible and adaptable to new"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 13, "outputTokens": 512, "totalTokens": 525, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T15:39:45.622000+00:00 2026/12/04/[$LATEST]e25474ba955842d78980e912b5e2b3b9 REPORT RequestId: b80fad76-b8f2-44b2-8bf7-f6a2ae7eaddf    Duration: 5975.09 ms    Billed Duration: 6335 ms    Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 359.58 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：In the inital try I got stuck in the Step 3 to initialize terraform. However, after shutting down my codespace, I could finish this hands on without difficulties. I learned that when you faced technical issues such as log-in, it might be the best choice to restart the system instead of ingesting commands generated by AI coding tools.
 
 ## 宿題
 
