@@ -157,9 +157,9 @@ The results of after:
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
+- 接続先と、使ったモデル：Google GEMINI
 - API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
+- API キーの渡し方：Codespaces secret の GEMINI_API_KEY
 - 観測した失敗と、その原因・修正の根拠：
 - 動作の結果（Lambda のログなど）：
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
