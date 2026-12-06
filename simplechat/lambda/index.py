@@ -6,8 +6,6 @@ import re  # 正規表現モジュールをインポート
 from datetime import datetime, timedelta, timezone
 from botocore.config import Config
 from botocore.exceptions import ClientError
-import urllib.request
-import urllib.error
 
 
 # Lambda コンテキストからリージョンを抽出する関数
@@ -85,52 +83,6 @@ def invoke_bedrock(**kwargs):
             print("Switching to the shared Bedrock role (temporary, for lecture 7):", SHARED_BEDROCK_ROLE_ARN)
             use_shared_bedrock = True
     return get_shared_bedrock_client().invoke_model(**kwargs)
-
-# ------------------------------------------------------------
-# 発展1：OpenAI API（Chat Completions）を呼び出す
-# API キーは Secrets Manager から読み、グローバル変数にキャッシュする。
-# キーや Authorization ヘッダーはログに出さない。
-# ------------------------------------------------------------
-OPENAI_API_URL = "https://api.openai.com/v1/chat/completions"
-OPENAI_SECRET_ARN = os.environ.get("OPENAI_SECRET_ARN", "")
-openai_api_key = None
-
-
-def get_openai_api_key():
-    global openai_api_key
-    if openai_api_key is None:
-        secrets_client = boto3.client("secretsmanager")
-        openai_api_key = secrets_client.get_secret_value(SecretId=OPENAI_SECRET_ARN)["SecretString"]
-    return openai_api_key
-
-
-def invoke_openai(messages):
-    # 画面の会話履歴（role: user / assistant, content: 文字列）は OpenAI と同じ形なので、そのまま送る
-    request_payload = {
-        "model": MODEL_ID,
-        "messages": messages,
-        "max_tokens": 512,
-        "temperature": 0.7,
-        "top_p": 0.9
-    }
-    print("Calling OpenAI API with payload:", json.dumps(request_payload, ensure_ascii=False))
-    request = urllib.request.Request(
-        OPENAI_API_URL,
-        data=json.dumps(request_payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {get_openai_api_key()}",
-            "Content-Type": "application/json"
-        },
-        method="POST"
-    )
-    try:
-        # API Gateway の上限 29 秒より短くする
-        with urllib.request.urlopen(request, timeout=25) as response:
-            return json.loads(response.read())
-    except urllib.error.HTTPError as error:
-        # ステータスコードとエラーの本文だけをログに書く（ヘッダーやキーは書かない）
-        print("OpenAI HTTP error:", error.code, error.read().decode("utf-8", errors="replace"))
-        raise
 
 # 1 回のリクエストで受け付ける量の上限（Bedrock の料金が増えすぎないようにする）
 MAX_MESSAGE_CHARS = 4000     # 1 つのメッセージの文字数
@@ -221,17 +173,52 @@ def lambda_handler(event, context):
             "content": message
         })
 
-        # OpenAI API を呼び出す（発展1。Bedrock の代わり）
-        response_body = invoke_openai(messages)
-        print("OpenAI response:", json.dumps(response_body, default=str, ensure_ascii=False))
+        # Nova Liteモデル用のリクエストペイロードを構築
+        # 会話履歴を含める
+        bedrock_messages = []
+        for msg in messages:
+            if msg["role"] == "user":
+                bedrock_messages.append({
+                    "role": "user",
+                    "content": [{"text": msg["content"]}]
+                })
+            elif msg["role"] == "assistant":
+                bedrock_messages.append({
+                    "role": "assistant",
+                    "content": [{"text": msg["content"]}]
+                })
+
+        # invoke_model用のリクエストペイロード
+        request_payload = {
+            "messages": bedrock_messages,
+            "inferenceConfig": {
+                "maxTokens": 512,
+                "stopSequences": [],
+                "temperature": 0.7,
+                "topP": 0.9
+            }
+        }
+
+        # ensure_ascii=False：日本語を \uXXXX ではなく、読める文字のままログに書く
+        print("Calling Bedrock invoke_model API with payload:", json.dumps(request_payload, ensure_ascii=False))
+
+        # invoke_model APIを呼び出し（自分のアカウントで使えないときは、共有の Bedrock を使う）
+        response = invoke_bedrock(
+            modelId=MODEL_ID,
+            body=json.dumps(request_payload),
+            contentType="application/json"
+        )
+
+        # レスポンスを解析
+        response_body = json.loads(response['body'].read())
+        print("Bedrock response:", json.dumps(response_body, default=str, ensure_ascii=False))
 
         # 応答の検証
-        choices = response_body.get("choices") or []
-        if not choices or not choices[0].get("message", {}).get("content"):
+        if not response_body.get('output') or not response_body['output'].get('message') or not response_body['output']['message'].get('content'):
             raise Exception("No response content from the model")
 
         # アシスタントの応答を取得
-        assistant_response = choices[0]["message"]["content"]
+        assistant_response = response_body['output']['message']['content'][0]['text']
 
         # アシスタントの応答を会話履歴に追加
         messages.append({

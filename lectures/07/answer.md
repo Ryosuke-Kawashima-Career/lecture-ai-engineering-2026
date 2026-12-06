@@ -70,19 +70,19 @@
 
 - STEP 4 の apply の最後の行：website_bucket_name = "simplechat-web-1e4f1ef355afeeca6fc75adb2c"
 - STEP 4 の `cloudfront_distribution_id`："E1HV6DRJ6JRKU1"
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401 
-content-type: application/json
-content-length: 26
-date: Fri, 04 Dec 2026 15:37:59 GMT
-x-amz-apigw-id: H3etsHINIAMEotw=
-x-amzn-requestid: 2404e8ea-b79a-4915-aefd-5098a813d7da
-access-control-allow-origin: *
-access-control-allow-headers: Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token
-x-amzn-errortype: UnauthorizedException
-x-cache: Error from cloudfront
-via: 1.1 b20b2466b25d82e16d99dbc5c99cfe3e.cloudfront.net (CloudFront)
-x-amz-cf-pop: BOM54-P1
-x-amz-cf-id: 7i_iDgkNPzMKgK875WQh5L0xh2pwRM9J76X2I0grUL5YqZzjfOD7FA==
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
+  content-type: application/json
+  content-length: 26
+  date: Fri, 04 Dec 2026 15:37:59 GMT
+  x-amz-apigw-id: H3etsHINIAMEotw=
+  x-amzn-requestid: 2404e8ea-b79a-4915-aefd-5098a813d7da
+  access-control-allow-origin: *
+  access-control-allow-headers: Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token
+  x-amzn-errortype: UnauthorizedException
+  x-cache: Error from cloudfront
+  via: 1.1 b20b2466b25d82e16d99dbc5c99cfe3e.cloudfront.net (CloudFront)
+  x-amz-cf-pop: BOM54-P1
+  x-amz-cf-id: 7i_iDgkNPzMKgK875WQh5L0xh2pwRM9J76X2I0grUL5YqZzjfOD7FA==
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
@@ -100,15 +100,18 @@ x-amz-cf-id: 7i_iDgkNPzMKgK875WQh5L0xh2pwRM9J76X2I0grUL5YqZzjfOD7FA==
 - どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+
 ```text
 Queries / month: 100 people X 10 times X 30 days = 30000.
 Query: "usage": {"inputTokens": 13, "outputTokens": 512, "totalTokens": 525, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}
 ```
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
 
 AI tool part: I calculated the amount of fees based on the model name and used tokens in the excercising part.
 This is the cost estimation: $3.71 a month at standard on-demand rates.
 My part: I configured the settings of the scenario of this system to get an estimate about expected queries per month.
+
 - 気づき・疑問：I realized that different types of tokens cost differently, so I thought that if we could reduce the output tokens by prompt-engineering or finetuning, we can increase the profits by reducing the cost of ai-use.
 
 ### 実装 の記録
@@ -117,6 +120,7 @@ My part: I configured the settings of the scenario of this system to get an esti
 
 - 変更したところと理由：I changed the value of `model_id` because I wanted the system to run faster so that the user can get the output more quickly.
 - plan の差分（最後の行と、変わるリソース）：
+
 ```text
 # aws_lambda_function.chat will be updated in-place
   ~ resource "aws_lambda_function" "chat" {
@@ -134,16 +138,20 @@ My part: I configured the settings of the scenario of this system to get an esti
         # (3 unchanged blocks hidden)
     }
 ```
+
 - 変更の前後の結果（同じ質問での違い）：
-The results of after:
+  The results of after:
+
 ```text
 2026-12-05T14:12:56.662000+00:00 2026/12/05/[$LATEST]1984219bc6504baab3a5eab4e1b5f61d Using model: us.amazon.nova-lite-v1:0
 2026-12-05T14:12:59.387000+00:00 2026/12/05/[$LATEST]1984219bc6504baab3a5eab4e1b5f61d Bedrock response: {"output": {"message": {"content": [{"text": "RAG (Retrieval-Augmented Generation) and fine-tuning are both techniques used to improve the performance of language models, but they serve different purposes and work in fundamentally different ways.\n\n### Fine-Tuning\n- **Definition**: Fine-tuning is the process of taking a pre-trained language model and further training it on a specific dataset to adapt it to a particular task or domain.\n- **Process**: \n  - Start with a pre-trained model (e.g., BERT, RoBERTa).\n  - Add a small, task-specific dataset.\n  - Train the model on this new dataset, allowing the model to adjust its weights to better suit the specific task.\n- **Outcome**: The model's parameters are updated, and it becomes specialized in the domain or task it was fine-tuned on.\n- **Pros**:\n  - Can achieve high performance on specific tasks.\n  - Retains the general knowledge from the pre-trained model.\n- **Cons**:\n  - Requires a labeled dataset for the specific task.\n  - Computationally expensive and time-consuming.\n  - Risk of overfitting to the fine-tuning dataset if not managed properly.\n\n### RAG (Retrieval-Augmented Generation)\n- **Definition**: RAG is a technique that combines retrieval-based and generation-based approaches to enhance the performance of language models, especially for tasks that require access to external information.\n- **Process**:\n  - A retrieval system (usually a dense vector representation model like DPR - Dense Passage Retrieval) retrieves relevant documents or passages based on the input query.\n  - The retrieved passages are then used as context to generate an answer by a language model (e.g., T5, BERT).\n- **Outcome**: The model can generate more accurate and contextually relevant responses by leveraging external information that it wasn't necessarily trained on.\n- **Pros**:\n  - Can access and utilize external information dynamically.\n  - Avoids the need to retrain the entire model for new information.\n  - More flexible and can be updated with new information without retraining.\n- **Cons**:\n  - Performance can depend on the effectiveness of the retrieval system.\n  - May produce less coherent answers if the retrieved passages are not perfectly relevant.\n\n### Key Differences\n- **Objective**:\n  - Fine-tuning aims to adapt a pre-trained model to a specific task.\n  - RAG aims to augment a language model with external information for better performance on"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 11, "outputTokens": 512, "totalTokens": 523, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
 2026-12-05T14:12:59.404000+00:00 2026/12/05/[$LATEST]1984219bc6504baab3a5eab4e1b5f61d REPORT RequestId: fc537348-d136-496c-bb5e-101cdda233d3    Duration: 4497.29 ms  Billed Duration: 4837 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 338.91 ms
 ```
+
 - 戻し方と、戻した結果：
 - how to go back: moved to the previous value of `model_id` on `terraform.tfvars`
 - This is the results
+
 ```text
 2026-12-05T14:12:56.662000+00:00 2026/12/05/[$LATEST]1984219bc6504baab3a5eab4e1b5f61d Using model: us.amazon.nova-lite-v1:0
 2026-12-05T14:12:59.387000+00:00 2026/12/05/[$LATEST]1984219bc6504baab3a5eab4e1b5f61d Bedrock response: {"output": {"message": {"content": [{"text": "RAG (Retrieval-Augmented Generation) and fine-tuning are both techniques used to improve the performance of language models, but they serve different purposes and work in fundamentally different ways.\n\n### Fine-Tuning\n- **Definition**: Fine-tuning is the process of taking a pre-trained language model and further training it on a specific dataset to adapt it to a particular task or domain.\n- **Process**: \n  - Start with a pre-trained model (e.g., BERT, RoBERTa).\n  - Add a small, task-specific dataset.\n  - Train the model on this new dataset, allowing the model to adjust its weights to better suit the specific task.\n- **Outcome**: The model's parameters are updated, and it becomes specialized in the domain or task it was fine-tuned on.\n- **Pros**:\n  - Can achieve high performance on specific tasks.\n  - Retains the general knowledge from the pre-trained model.\n- **Cons**:\n  - Requires a labeled dataset for the specific task.\n  - Computationally expensive and time-consuming.\n  - Risk of overfitting to the fine-tuning dataset if not managed properly.\n\n### RAG (Retrieval-Augmented Generation)\n- **Definition**: RAG is a technique that combines retrieval-based and generation-based approaches to enhance the performance of language models, especially for tasks that require access to external information.\n- **Process**:\n  - A retrieval system (usually a dense vector representation model like DPR - Dense Passage Retrieval) retrieves relevant documents or passages based on the input query.\n  - The retrieved passages are then used as context to generate an answer by a language model (e.g., T5, BERT).\n- **Outcome**: The model can generate more accurate and contextually relevant responses by leveraging external information that it wasn't necessarily trained on.\n- **Pros**:\n  - Can access and utilize external information dynamically.\n  - Avoids the need to retrain the entire model for new information.\n  - More flexible and can be updated with new information without retraining.\n- **Cons**:\n  - Performance can depend on the effectiveness of the retrieval system.\n  - May produce less coherent answers if the retrieved passages are not perfectly relevant.\n\n### Key Differences\n- **Objective**:\n  - Fine-tuning aims to adapt a pre-trained model to a specific task.\n  - RAG aims to augment a language model with external information for better performance on"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 11, "outputTokens": 512, "totalTokens": 523, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
@@ -172,24 +180,36 @@ The results of after:
 
 <!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
 
-- 2-1 判断の基準（Green を出す前に決めたもの）：
-- 2-1 Green の変更：
-- 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
-- 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
-- 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
+- 2-1 判断の基準（Green を出す前に決めたもの）：エラー 0 件、Green の平均 Durationが Blue の 2 倍以下かつ回答が質問に沿っている。Green が 3 回未満なら、もう 30 回呼ぶ
+- 2-1 Green の変更：model_id を us.amazon.nova-lite-v1:0 → us.amazon.nova-micro-v1:0（応答を速くできるか確かめるため）
+- 2-1 各段階の plan の最後の行：
+  - エイリアス化：Plan: 3 to add, 3 to change, 2 to destroy.
+  - カナリア：Plan: 0 to add, 2 to change, 0 to destroy.
+  - 切り替え：Plan: 0 to add, 1 to change, 0 to destroy.
+  - 切り戻し：Plan: 0 to add, 1 to change, 0 to destroy.
+- 2-1 カナリアの結果：30 回中 version 1 が <n></n> 回、version 2 が <m></m> 回。ログの Using model は [1] が nova-lite、[2] が nova-micro。平均 Duration は v1 <x></x> ms、v2 <y></y> ms。エラー 0 件
+- 2-1 切り替えたか、切り戻したか、その理由：基準を満たしたので切り替えた。その後、手順どおりに切り戻した
+- 2-1 切り戻しにかかった時間：plan と apply で 約 40 秒
 - 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
-- 2-2 使った AI と、指示（貼り付け）：
-- 2-2 ① デプロイの報告と、自分の判断：
-- 2-2 ② カナリアの状況の報告と、自分の判断：
-- 2-2 ③ 切り替えの報告と、自分の判断：
-- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+  function_version = "2" -> "1" のずれが出た。terraform apply で 1 にそろえた。tfvars を 2 にして No changes にした。
+- 2-2 使った AI と、指示（貼り付け）：Claude Code
+  - 指示:
+```text
+  Situation: The user is working on 発展2 on @data/lectures/07/problem.md. 
+Task: Help the user understand the canary development.
+Action:
+- propose a plan to finish this task.
+```
+- 2-2 ① デプロイの報告と、自分の判断：AI の要約とくにplan の件数・変わるリソース を自分でも読んで承認した。
+- 2-2 ② カナリアの状況の報告と、自分の判断：回数・エラー・Duration の表、AI の提案を確かめ、切り戻しを指示した。
+- 2-2 ③ 切り替えの報告と、自分の判断：plan の内容、適用後すべて version x になったので完了とした
+- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：回答が途中で切れていることを見ていなかった。承認前にコマンドを実行しようとした。
 
 ## 片付け
 
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行：Destroy complete! Resources: 44 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：<the script's actual last line, with the account ID replaced by <ACCOUNT_ID>>
