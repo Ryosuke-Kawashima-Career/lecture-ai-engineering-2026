@@ -54,6 +54,26 @@ resource "aws_iam_role_policy" "chat_lambda_bedrock" {
   policy = data.aws_iam_policy_document.chat_lambda_bedrock.json
 }
 
+# 発展1：OpenAI の API キーを保存したシークレット（AWS CLI で作成済み）。
+# data で参照するのは ARN などの情報だけで、キーの値は state に入らない
+data "aws_secretsmanager_secret" "openai" {
+  name = "simplechat/openai-api-key"
+}
+
+# このシークレットだけを読む権限
+data "aws_iam_policy_document" "chat_lambda_openai_secret" {
+  statement {
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [data.aws_secretsmanager_secret.openai.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "chat_lambda_openai_secret" {
+  name   = "openai-secret-read"
+  role   = aws_iam_role.chat_lambda.id
+  policy = data.aws_iam_policy_document.chat_lambda_openai_secret.json
+}
+
 # ロググループを Terraform で管理し、保持期間を設定する。
 # （Lambda 任せで自動作成させると、terraform destroy 後もログが残る）
 resource "aws_cloudwatch_log_group" "chat_lambda" {
@@ -85,12 +105,14 @@ resource "aws_lambda_function" "chat" {
     variables = {
       MODEL_ID                = var.model_id
       SHARED_BEDROCK_ROLE_ARN = var.shared_bedrock_role_arn
+      OPENAI_SECRET_ARN       = data.aws_secretsmanager_secret.openai.arn
     }
   }
 
   depends_on = [
     aws_iam_role_policy_attachment.chat_lambda_basic,
     aws_iam_role_policy.chat_lambda_bedrock,
+    aws_iam_role_policy.chat_lambda_openai_secret,
     aws_cloudwatch_log_group.chat_lambda,
   ]
 }

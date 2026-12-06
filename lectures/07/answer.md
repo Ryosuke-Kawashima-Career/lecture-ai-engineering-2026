@@ -157,12 +157,16 @@ The results of after:
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：Google GEMINI
+- 接続先と、使ったモデル：OpenAI API（Chat Completions, https://api.openai.com/v1/chat/completions）、モデル gpt-4o-mini
 - API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：Codespaces secret の GEMINI_API_KEY
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+  - 認証：ヘッダー `Authorization: Bearer <API キー>`（Bedrock は IAM ロール）
+  - リクエスト：`{"model", "messages": [{"role": "user"|"assistant"|"system", "content": "文字列"}], "max_tokens", "temperature"}`。
+    画面の conversationHistory と同じ role・content の形なので、Bedrock のように `[{"text": ...}]` に変換する必要がない
+  - レスポンス：回答は `choices[0].message.content`、終了理由は `choices[0].finish_reason`、トークン数は `usage.prompt_tokens / completion_tokens`
+- API キーの渡し方：Codespaces secret の OPENAI_API_KEY を AWS CLI で Secrets Manager（simplechat/openai-api-key）に保存
+- 観測した失敗と、その原因・修正の根拠：curl で 429 insufficient_quotaが発生した。API の請求設定が無かったので、Billing でクレジットを追加して解消した。
+- 動作の結果（Lambda のログなど）：the plan's last line, plus the Using model:, OpenAI response (the usage part) and REPORT log lines. Compare speed and token counts with Nova Lite.
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）： Plan: 0 to add, 1 to change, 1 to destroy. and the log line Using model: us.amazon.nova-lite-v1:0.
 
 ### 発展2 の記録
 
