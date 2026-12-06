@@ -80,6 +80,7 @@ resource "aws_lambda_function" "chat" {
 
   filename         = data.archive_file.chat_lambda.output_path
   source_code_hash = data.archive_file.chat_lambda.output_base64sha256
+  publish          = true # 変更のたびに新しいバージョンを作る（発展2）
 
   environment {
     variables = {

@@ -16,15 +16,15 @@ Amazon Bedrock を使うチャットアプリを、Terraform で自分の AWS �
 
 ![構成図](../../simplechat/architecture.png)
 
-| 役割 | AWS のサービス | 定義している Terraform のファイル |
-|---|---|---|
-| 画面の配信（CDN） | Amazon CloudFront | `simplechat/terraform/frontend_hosting.tf` |
-| 画面ファイルの保存 | Amazon S3 | `simplechat/terraform/frontend_hosting.tf`、`frontend_upload.tf` |
-| 利用者の認証 | Amazon Cognito | `simplechat/terraform/cognito.tf` |
-| API の入口 | Amazon API Gateway | `simplechat/terraform/api_gateway.tf` |
-| アプリの処理 | AWS Lambda（Python） | `simplechat/terraform/lambda.tf`、`simplechat/lambda/index.py` |
-| 回答の生成 | Amazon Bedrock（Amazon Nova Lite） | `simplechat/terraform/lambda.tf`（呼び出す権限とモデル ID） |
-| ログ | Amazon CloudWatch Logs | `simplechat/terraform/lambda.tf` |
+| 役割               | AWS のサービス                     | 定義している Terraform のファイル                                    |
+| ------------------ | ---------------------------------- | -------------------------------------------------------------------- |
+| 画面の配信（CDN）  | Amazon CloudFront                  | `simplechat/terraform/frontend_hosting.tf`                         |
+| 画面ファイルの保存 | Amazon S3                          | `simplechat/terraform/frontend_hosting.tf`、`frontend_upload.tf` |
+| 利用者の認証       | Amazon Cognito                     | `simplechat/terraform/cognito.tf`                                  |
+| API の入口         | Amazon API Gateway                 | `simplechat/terraform/api_gateway.tf`                              |
+| アプリの処理       | AWS Lambda（Python）               | `simplechat/terraform/lambda.tf`、`simplechat/lambda/index.py`   |
+| 回答の生成         | Amazon Bedrock（Amazon Nova Lite） | `simplechat/terraform/lambda.tf`（呼び出す権限とモデル ID）        |
+| ログ               | Amazon CloudWatch Logs             | `simplechat/terraform/lambda.tf`                                   |
 
 このほかに、Terraform の state（作ったリソースと実物の対応の記録）を保存する S3 バケットを 1 つ作ります。
 
@@ -32,15 +32,15 @@ Amazon Bedrock を使うチャットアプリを、Terraform で自分の AWS �
 
 演習で書き換えるファイルは、設定ファイルの 1 つです。ほかは、実行するか、読むだけです。
 
-| ファイル | 何をするファイルか | 第7回ですること |
-|---|---|---|
-| [simplechat/terraform/](../../simplechat/terraform/) | AWS のリソースを定義した Terraform のファイルです | 読むだけです（宿題の実装で変更することがあります） |
-| `simplechat/terraform/terraform.tfvars` | リージョン・モデル ID などの設定値です。[terraform.tfvars.example](../../simplechat/terraform/terraform.tfvars.example) をコピーして作ります | STEP 3 で作り、自分のアカウント ID とメールアドレスを書きます |
-| [simplechat/scripts/setup-state-bucket.sh](../../simplechat/scripts/setup-state-bucket.sh) | state を保存する S3 バケットを作り、`terraform/backend.hcl` を作るスクリプトです | STEP 2 で実行します |
-| [simplechat/scripts/delete-state-bucket.sh](../../simplechat/scripts/delete-state-bucket.sh) | state を保存した S3 バケットを削除するスクリプトです | 片付けで実行します |
-| [simplechat/lambda/index.py](../../simplechat/lambda/index.py) | Bedrock を呼び出して回答を返す、API の処理です | 読むだけです（宿題の実装・発展で変更します） |
-| [simplechat/frontend/](../../simplechat/frontend/) | チャットの画面（React。Vite でビルド）です | STEP 2 でビルドします |
-| [simplechat/README.md](../../simplechat/README.md) | アプリの説明、コマンドの一覧、詳しいトラブルシューティングです | 困ったときに読みます |
+| ファイル                                                                                    | 何をするファイルか                                                                                                                          | 第7回ですること                                               |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [simplechat/terraform/](../../simplechat/terraform/)                                         | AWS のリソースを定義した Terraform のファイルです                                                                                           | 読むだけです（宿題の実装で変更することがあります）            |
+| `simplechat/terraform/terraform.tfvars`                                                   | リージョン・モデル ID などの設定値です。[terraform.tfvars.example](../../simplechat/terraform/terraform.tfvars.example) をコピーして作ります | STEP 3 で作り、自分のアカウント ID とメールアドレスを書きます |
+| [simplechat/scripts/setup-state-bucket.sh](../../simplechat/scripts/setup-state-bucket.sh)   | state を保存する S3 バケットを作り、`terraform/backend.hcl` を作るスクリプトです                                                          | STEP 2 で実行します                                           |
+| [simplechat/scripts/delete-state-bucket.sh](../../simplechat/scripts/delete-state-bucket.sh) | state を保存した S3 バケットを削除するスクリプトです                                                                                        | 片付けで実行します                                            |
+| [simplechat/lambda/index.py](../../simplechat/lambda/index.py)                               | Bedrock を呼び出して回答を返す、API の処理です                                                                                              | 読むだけです（宿題の実装・発展で変更します）                  |
+| [simplechat/frontend/](../../simplechat/frontend/)                                           | チャットの画面（React。Vite でビルド）です                                                                                                  | STEP 2 でビルドします                                         |
+| [simplechat/README.md](../../simplechat/README.md)                                           | アプリの説明、コマンドの一覧、詳しいトラブルシューティングです                                                                              | 困ったときに読みます                                          |
 
 ## 料金と片付けについて
 
@@ -107,16 +107,16 @@ aws configure sso --use-device-code
 
 聞かれる順に、次の値を入力します。
 
-| 表示される質問 | 入力する値 |
-|---|---|
-| `SSO session name (Recommended):` | `aie-sso` |
-| `SSO start URL [None]:` | `https://d-9567b5c296.awsapps.com/start` |
-| `SSO region [None]:` | `ap-northeast-1` |
-| `SSO registration scopes [sso:account:access]:` | 何も入力せずに Enter |
-| （URL とコードが表示されます。手順 2 で許可すると、続きの質問に進みます） | |
-| `Default client Region [None]:` | `us-east-1` |
-| `CLI default output format (json if not specified) [None]:` | `json` |
-| `Profile name [Student-…]:` | `lecture-practical-ai-engineering` |
+| 表示される質問                                                            | 入力する値                                 |
+| ------------------------------------------------------------------------- | ------------------------------------------ |
+| `SSO session name (Recommended):`                                       | `aie-sso`                                |
+| `SSO start URL [None]:`                                                 | `https://d-9567b5c296.awsapps.com/start` |
+| `SSO region [None]:`                                                    | `ap-northeast-1`                         |
+| `SSO registration scopes [sso:account:access]:`                         | 何も入力せずに Enter                       |
+| （URL とコードが表示されます。手順 2 で許可すると、続きの質問に進みます） |                                            |
+| `Default client Region [None]:`                                         | `us-east-1`                              |
+| `CLI default output format (json if not specified) [None]:`             | `json`                                   |
+| `Profile name [Student-…]:`                                            | `lecture-practical-ai-engineering`       |
 
 - アカウントとロールは 1 つずつなので、自動で選ばれます（`Using the account ID …`、`Using the role name "Student"` と表示されます）
 - `SSO region` はログインの窓口があるリージョン（東京）、`Default client Region` はアプリを作るリージョン（バージニア北部）です。違う値で正しいです
@@ -370,20 +370,20 @@ terraform plan
 
 解決しないときは、チャットで、症状と表示されたメッセージを知らせてください。アカウント ID・トークン・パスワードは伏せます。
 
-| 症状 | 対処 |
-|---|---|
-| `terraform: command not found` と出る | 準備の手順 3（Rebuild Container）を行います |
-| `Error loading SSO Token`、`token has expired` と出る | ログインの期限切れです。`aws sso login --use-device-code --profile lecture-practical-ai-engineering` を実行します |
-| `Unable to locate credentials` と出る | `export AWS_PROFILE=lecture-practical-ai-engineering` を実行していません。ターミナルを開き直した場合も、もう一度実行します |
-| `AWS account ID not allowed` と出る | `allowed_account_ids` と違うアカウントで実行しています。`aws sts get-caller-identity` で確かめます |
-| `Backend initialization required` と出る | `terraform init -backend-config=backend.hcl` を実行します。`backend.hcl` がないときは、先に STEP 2 のスクリプトを実行します |
-| `frontend/build/index.html が見つかりません` と出る | STEP 2 の画面のビルドを行います |
-| `Error acquiring the state lock` と出る | 別の terraform コマンドが実行中です。終わるのを待ってから、もう一度実行します |
-| 招待メールが届かない、仮パスワードの期限（7 日）が切れた | 迷惑メールのフォルダを確かめます。送り直すときは、`simplechat/terraform` で `aws cognito-idp admin-create-user --user-pool-id "$(terraform output -raw user_pool_id)" --username <メールアドレス> --message-action RESEND` を実行します |
-| 画面で `Incorrect username or password.` と出る | パスワードのほかに、`allowed_emails` に書いたアドレスと、入力したアドレスが同じかも確かめます（登録されていないアドレスでも、同じメッセージが出ます）。`allowed_emails` を変えたときは、plan と apply をやり直します |
-| URL を開くと画面は出るが、質問すると 500 になる | 画面には詳しい理由を返さないので、STEP 5 の手順 7 で Lambda のログ（`Error:` の行）を見ます。`AccessDeniedException` なら、Bedrock の権限かモデル ID を確かめます（[共有の Bedrock](#共有の-bedrock-について) に切り替えている場合は、Amazon Nova のモデルだけが使えます） |
-| ときどき質問が 500 になり、ログに `ThrottlingException` がある | [共有の Bedrock](#共有の-bedrock-について) に切り替えている場合、受講者全員で枠を分け合っているため、混み合うと起きます。少し時間をおいてから、もう一度質問します |
-| plan に想定外の削除（destroy）や置き換え（replace）がある | 適用せずに止めます。何を変えたか（`git diff`）と、どのリソースが影響を受けるかを確かめます |
+| 症状                                                             | 対処                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `terraform: command not found` と出る                          | 準備の手順 3（Rebuild Container）を行います                                                                                                                                                                                                                                   |
+| `Error loading SSO Token`、`token has expired` と出る        | ログインの期限切れです。`aws sso login --use-device-code --profile lecture-practical-ai-engineering` を実行します                                                                                                                                                           |
+| `Unable to locate credentials` と出る                          | `export AWS_PROFILE=lecture-practical-ai-engineering` を実行していません。ターミナルを開き直した場合も、もう一度実行します                                                                                                                                                  |
+| `AWS account ID not allowed` と出る                            | `allowed_account_ids` と違うアカウントで実行しています。`aws sts get-caller-identity` で確かめます                                                                                                                                                                        |
+| `Backend initialization required` と出る                       | `terraform init -backend-config=backend.hcl` を実行します。`backend.hcl` がないときは、先に STEP 2 のスクリプトを実行します                                                                                                                                               |
+| `frontend/build/index.html が見つかりません` と出る            | STEP 2 の画面のビルドを行います                                                                                                                                                                                                                                               |
+| `Error acquiring the state lock` と出る                        | 別の terraform コマンドが実行中です。終わるのを待ってから、もう一度実行します                                                                                                                                                                                                 |
+| 招待メールが届かない、仮パスワードの期限（7 日）が切れた         | 迷惑メールのフォルダを確かめます。送り直すときは、`simplechat/terraform` で `aws cognito-idp admin-create-user --user-pool-id "$(terraform output -raw user_pool_id)" --username <メールアドレス> --message-action RESEND` を実行します                                   |
+| 画面で `Incorrect username or password.` と出る                | パスワードのほかに、`allowed_emails` に書いたアドレスと、入力したアドレスが同じかも確かめます（登録されていないアドレスでも、同じメッセージが出ます）。`allowed_emails` を変えたときは、plan と apply をやり直します                                                      |
+| URL を開くと画面は出るが、質問すると 500 になる                  | 画面には詳しい理由を返さないので、STEP 5 の手順 7 で Lambda のログ（`Error:` の行）を見ます。`AccessDeniedException` なら、Bedrock の権限かモデル ID を確かめます（[共有の Bedrock](#共有の-bedrock-について) に切り替えている場合は、Amazon Nova のモデルだけが使えます） |
+| ときどき質問が 500 になり、ログに `ThrottlingException` がある | [共有の Bedrock](#共有の-bedrock-について) に切り替えている場合、受講者全員で枠を分け合っているため、混み合うと起きます。少し時間をおいてから、もう一度質問します                                                                                                              |
+| plan に想定外の削除（destroy）や置き換え（replace）がある        | 適用せずに止めます。何を変えたか（`git diff`）と、どのリソースが影響を受けるかを確かめます                                                                                                                                                                                  |
 
 API Gateway・Lambda を単体でテストする方法は、[simplechat/README.md](../../simplechat/README.md) の「トラブルシューティング」を見てください。
 
@@ -393,12 +393,12 @@ API Gateway・Lambda を単体でテストする方法は、[simplechat/README.m
 
 実装と発展1 では、記録を書いたら変更を元に戻してから、次のレベルに進みます。発展2 は、基礎を終えたときと同じ状態から始めます。
 
-| レベル | 内容 | 記録すること |
-|---|---|---|
-| 基礎 | 初回デプロイを完了し、動作を確かめます | 動作・公開範囲・構成・月額試算 |
-| 実装 | 設定かコードを 1 か所変更し、差分を読んで再デプロイします | 変更理由・差分・結果・戻し方 |
-| 発展1 | LLM の接続先を、Bedrock 以外の API に変えます | API の仕様・観測した失敗・修正の根拠 |
-| 発展2 | Lambda を新旧 2 つの版で動かし、一部だけ新しい版に流して確かめてから切り替え、切り戻します。続けて、同じ作業を AI に行わせ、人は報告を読んで承認します | 各段階の plan の差分・振り分けの結果・判断の基準・切り戻しにかかった時間・AI の報告と承認の記録 |
+| レベル | 内容                                                                                                                                                   | 記録すること                                                                                    |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| 基礎   | 初回デプロイを完了し、動作を確かめます                                                                                                                 | 動作・公開範囲・構成・月額試算                                                                  |
+| 実装   | 設定かコードを 1 か所変更し、差分を読んで再デプロイします                                                                                              | 変更理由・差分・結果・戻し方                                                                    |
+| 発展1  | LLM の接続先を、Bedrock 以外の API に変えます                                                                                                          | API の仕様・観測した失敗・修正の根拠                                                            |
+| 発展2  | Lambda を新旧 2 つの版で動かし、一部だけ新しい版に流して確かめてから切り替え、切り戻します。続けて、同じ作業を AI に行わせ、人は報告を読んで承認します | 各段階の plan の差分・振り分けの結果・判断の基準・切り戻しにかかった時間・AI の報告と承認の記録 |
 
 どこまで進んだ場合も、`answer.md` を書き終えて提出し、もう AWS を使わないと決めたら [片付け](#片付け) をします。期限を過ぎても発展を続けたい場合は、片付ける予定の時期を書いて提出すれば、片付けは後に回してかまいません。
 
@@ -406,12 +406,12 @@ API Gateway・Lambda を単体でテストする方法は、[simplechat/README.m
 
 演習の STEP 5 までを終え、次の 4 つを `answer.md` に記録します。
 
-| 記録すること | 書く内容 |
-|---|---|
-| 動作 | ログで確かめたこと（時刻、使ったモデル、トークン数、実行時間） |
-| 公開範囲 | 画面の URL・API・サインアップを、誰が使えるか。ログインしないと何ができないか |
-| 構成 | 「演習で作るアプリ」の表の役割が、どのリソースにあたるか（`terraform state list` で一覧を表示できます） |
-| 月額試算 | 下の手順で計算した、推論の月額と、その前提 |
+| 記録すること | 書く内容                                                                                                  |
+| ------------ | --------------------------------------------------------------------------------------------------------- |
+| 動作         | ログで確かめたこと（時刻、使ったモデル、トークン数、実行時間）                                            |
+| 公開範囲     | 画面の URL・API・サインアップを、誰が使えるか。ログインしないと何ができないか                             |
+| 構成         | 「演習で作るアプリ」の表の役割が、どのリソースにあたるか（`terraform state list` で一覧を表示できます） |
+| 月額試算     | 下の手順で計算した、推論の月額と、その前提                                                                |
 
 月額試算は、利用量を仮定して積み上げます。
 
@@ -426,11 +426,11 @@ Lambda・API Gateway・CloudFront・S3・CloudWatch Logs にも、利用量に�
 
 1 か所だけ変更し、**plan で差分を読んでから** 再デプロイします。同じ質問を送り、変更の前後を比べます。
 
-| 変更の例 | 変更するところ | plan で見える差分 |
-|---|---|---|
-| モデルを変える | `terraform.tfvars` の `model_id`（例：`us.amazon.nova-micro-v1:0`） | `aws_lambda_function.chat` の環境変数 `MODEL_ID` だけが更新（update in-place） |
-| 生成の設定を変える | `simplechat/lambda/index.py` の `maxTokens`、`temperature` など | `aws_lambda_function.chat` の `source_code_hash` が更新 |
-| 画面を変える | `simplechat/frontend/src/` の文言など（変更後に `npm run build`） | 新しい名前の画面ファイルの作成と、古い名前の画面ファイルの削除、`index.html` の更新 |
+| 変更の例           | 変更するところ                                                            | plan で見える差分                                                                     |
+| ------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| モデルを変える     | `terraform.tfvars` の `model_id`（例：`us.amazon.nova-micro-v1:0`） | `aws_lambda_function.chat` の環境変数 `MODEL_ID` だけが更新（update in-place）    |
+| 生成の設定を変える | `simplechat/lambda/index.py` の `maxTokens`、`temperature` など     | `aws_lambda_function.chat` の `source_code_hash` が更新                           |
+| 画面を変える       | `simplechat/frontend/src/` の文言など（変更後に `npm run build`）     | 新しい名前の画面ファイルの作成と、古い名前の画面ファイルの削除、`index.html` の更新 |
 
 ```bash
 cd simplechat/terraform
@@ -447,10 +447,10 @@ terraform apply day7.tfplan
 
 `simplechat/lambda/index.py` の `invoke_bedrock(...)`（中で `bedrock_client.invoke_model(...)` を呼びます）が、LLM を呼び出している部分です。ここを書き換えて、接続先を変えます。Bedrock を呼ばなくなるので、[共有の Bedrock](#共有の-bedrock-について) への切り替えも使われなくなります。
 
-| 接続先 | 例 | 確かめること |
-|---|---|---|
-| A：外部の LLM API | **Gemini API（おすすめ）**、OpenAI API など | 認証の方法・料金・利用の制限 |
-| B：手元の PC で動かす LLM | Ollama ＋ ngrok など | 外から接続するための認証、メモリ・速度、使い終わったら止めること |
+| 接続先                    | 例                                                | 確かめること                                                     |
+| ------------------------- | ------------------------------------------------- | ---------------------------------------------------------------- |
+| A：外部の LLM API         | **Gemini API（おすすめ）**、OpenAI API など | 認証の方法・料金・利用の制限                                     |
+| B：手元の PC で動かす LLM | Ollama ＋ ngrok など                              | 外から接続するための認証、メモリ・速度、使い終わったら止めること |
 
 Gemini API は、第1回から使っている API キー（Codespaces secret の `GEMINI_API_KEY`）と無料枠をそのまま使えるので、いちばん始めやすい接続先です。下の「Gemini API に接続する手順」で進めます。ほかの接続先でも、手順の流れは同じです。
 
@@ -458,14 +458,14 @@ Gemini API は、第1回から使っている API キー（Codespaces secret の
 2. `index.py` を書き換え、再デプロイして、同じ質問で確かめます
 3. うまくいかないときは、次の表で、どこが合っていないかを調べます
 
-| 合わせること | 比べるもの | 失敗したときの手がかり |
-|---|---|---|
-| 接続 | URL・パス・HTTPS | 404、接続できない |
-| 認証 | ヘッダー・キー・権限 | 401、403 |
-| 入力 | model・messages などの JSON | 400、422 |
-| 出力 | 本文・エラーの形式 | 解析のエラー、空の回答 |
-| 利用の上限 | 1 分あたり・1 日あたりの回数 | 429 |
-| 時間 | 待ち時間 | timeout（Lambda は既定 30 秒、API Gateway は 29 秒が上限） |
+| 合わせること | 比べるもの                   | 失敗したときの手がかり                                     |
+| ------------ | ---------------------------- | ---------------------------------------------------------- |
+| 接続         | URL・パス・HTTPS             | 404、接続できない                                          |
+| 認証         | ヘッダー・キー・権限         | 401、403                                                   |
+| 入力         | model・messages などの JSON  | 400、422                                                   |
+| 出力         | 本文・エラーの形式           | 解析のエラー、空の回答                                     |
+| 利用の上限   | 1 分あたり・1 日あたりの回数 | 429                                                        |
+| 時間         | 待ち時間                     | timeout（Lambda は既定 30 秒、API Gateway は 29 秒が上限） |
 
 #### Gemini API に接続する手順
 
@@ -484,15 +484,15 @@ curl -s "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flas
 
 `index.py` で書き換えるのは、次の表の部分です。
 
-| 項目 | Bedrock（Nova、今のコード） | Gemini API |
-|---|---|---|
+| 項目       | Bedrock（Nova、今のコード）                                        | Gemini API                                                                                |
+| ---------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | 呼び出し先 | `invoke_bedrock(modelId=...)`（`bedrock_client.invoke_model`） | `POST https://generativelanguage.googleapis.com/v1beta/models/<モデル>:generateContent` |
-| 認証 | Lambda の実行ロール（IAM） | ヘッダー `x-goog-api-key` |
-| 会話の履歴 | `messages`。役割は `user`・`assistant` | `contents`。役割は `user`・`model` |
-| 発言の本文 | `"content": [{"text": ...}]` | `"parts": [{"text": ...}]` |
-| 生成の設定 | `inferenceConfig`（`maxTokens`・`temperature` など） | `generationConfig`（`maxOutputTokens`・`temperature` など） |
-| 回答 | `output.message.content[0].text` | `candidates[0].content.parts[0].text` |
-| トークン数 | `usage` | `usageMetadata` |
+| 認証       | Lambda の実行ロール（IAM）                                         | ヘッダー `x-goog-api-key`                                                               |
+| 会話の履歴 | `messages`。役割は `user`・`assistant`                       | `contents`。役割は `user`・`model`                                                  |
+| 発言の本文 | `"content": [{"text": ...}]`                                     | `"parts": [{"text": ...}]`                                                              |
+| 生成の設定 | `inferenceConfig`（`maxTokens`・`temperature` など）         | `generationConfig`（`maxOutputTokens`・`temperature` など）                         |
+| 回答       | `output.message.content[0].text`                                 | `candidates[0].content.parts[0].text`                                                   |
+| トークン数 | `usage`                                                          | `usageMetadata`                                                                         |
 
 - 画面とやりとりする会話の履歴（`conversationHistory`）の役割は `assistant` のままにし、Gemini に送るときだけ `model` に変えます
 - HTTP の呼び出しは、Python の標準ライブラリ `urllib.request` で書けます。Lambda には `index.py` だけをアップロードしているので、`google-genai` などのパッケージを使う場合は、パッケージも一緒にアップロードする必要があります
@@ -546,10 +546,10 @@ Secrets Manager に保存したシークレットは残ります。発展2 で�
 
 **Blue/Green** は、今の版（Blue）を動かしたまま新しい版（Green）を用意し、確かめてから切り替える方法です。一部の利用だけを Green に流して様子を見ることを **カナリア**、問題があったときに Blue に戻すことを **切り戻し** と呼びます。Lambda では、次の 2 つを使います。
 
-| 仕組み | 内容 |
-|---|---|
+| 仕組み     | 内容                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------- |
 | バージョン | コードと設定（環境変数を含む）を固定して残したもの。`1`、`2`、`3` と番号が付き、作ったあとは変わりません |
-| エイリアス | どのバージョンに流すかを指す名前（ここでは `live`）。2 つのバージョンに、割合で振り分けることもできます |
+| エイリアス | どのバージョンに流すかを指す名前（ここでは `live`）。2 つのバージョンに、割合で振り分けることもできます      |
 
 API Gateway が関数ではなくエイリアス `live` を呼ぶようにすると、エイリアスの指す先を変えるだけで、画面や API に触らずに切り替え・切り戻しができます。
 
@@ -574,12 +574,12 @@ API Gateway が関数ではなくエイリアス `live` を呼ぶようにする
 
 `simplechat/terraform` で、次の 4 か所を変更します。
 
-| ファイル | 変更 |
-|---|---|
-| `lambda.tf` | `aws_lambda_function.chat` に `publish = true` を加えます。変更のたびに新しいバージョンが作られます |
-| `lambda_alias.tf`（新規） | 下のエイリアスを作ります |
-| `variables.tf`・`outputs.tf` | 下の変数と出力を加えます |
-| `api_gateway.tf` | `aws_api_gateway_integration.chat_post` の `uri` を `aws_lambda_alias.live.invoke_arn` に変え、`aws_lambda_permission.api_gateway` に `qualifier = aws_lambda_alias.live.name` を加えます |
+| ファイル                         | 変更                                                                                                                                                                                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lambda.tf`                    | `aws_lambda_function.chat` に `publish = true` を加えます。変更のたびに新しいバージョンが作られます                                                                                             |
+| `lambda_alias.tf`（新規）      | 下のエイリアスを作ります                                                                                                                                                                            |
+| `variables.tf`・`outputs.tf` | 下の変数と出力を加えます                                                                                                                                                                            |
+| `api_gateway.tf`               | `aws_api_gateway_integration.chat_post` の `uri` を `aws_lambda_alias.live.invoke_arn` に変え、`aws_lambda_permission.api_gateway` に `qualifier = aws_lambda_alias.live.name` を加えます |
 
 `lambda_alias.tf`：
 
@@ -712,11 +712,11 @@ plan に、実物とコードのずれ（`function_version = "2" -> "1"`）が�
 
 **承認のタイミング**：次の 3 か所で、AI に作業を止めて報告させます。
 
-| 承認 | AI が行うこと | AI の報告 | 人が判断すること |
-|---|---|---|---|
-| ① デプロイ | 実行先の確認、Green の変更、`terraform plan -out=...` | 実行先のアカウントが想定どおりか（ID は書かせない）、plan の件数、変わるリソース、削除・置き換えの有無 | 適用してよいか |
-| ② カナリアの状況 | 適用、エイリアスの呼び出し、ログの確認 | バージョンごとの回数・エラー・応答時間の表、基準に照らした提案（切り替え／切り戻し）とその理由 | 切り替えるか、切り戻すか |
-| ③ 切り替え | 切り替え（または切り戻し）の plan、承認後の適用、適用後の確認 | plan の内容、適用後にすべて新しいバージョンになったか | 適用してよいか、完了とするか |
+| 承認              | AI が行うこと                                                 | AI の報告                                                                                              | 人が判断すること             |
+| ----------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| ① デプロイ       | 実行先の確認、Green の変更、`terraform plan -out=...`       | 実行先のアカウントが想定どおりか（ID は書かせない）、plan の件数、変わるリソース、削除・置き換えの有無 | 適用してよいか               |
+| ② カナリアの状況 | 適用、エイリアスの呼び出し、ログの確認                        | バージョンごとの回数・エラー・応答時間の表、基準に照らした提案（切り替え／切り戻し）とその理由         | 切り替えるか、切り戻すか     |
+| ③ 切り替え       | 切り替え（または切り戻し）の plan、承認後の適用、適用後の確認 | plan の内容、適用後にすべて新しいバージョンになったか                                                  | 適用してよいか、完了とするか |
 
 **AI への指示の例**（Green の変更と判断の基準は、2-1 と違うものに書き換えます）：
 
