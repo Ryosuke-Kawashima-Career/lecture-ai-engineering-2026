@@ -65,7 +65,14 @@ index c332f82..42c5a15 100644
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
+- 取り組んだレベル：発展
 - やったこと：
+  - On `lec08-gate-test` branch, I deleted the part on Phase 2 and pushed on git. In my fork, I made a PR from this branch to `lec08`.
+  - on the same brach, ran `git revert --no-edt HEAD` and pushed and checked the change. I closed this PR without the merge.
 - 結果：
+  - when I deleted this line, the instruction changed and `3` cases became unpassable. The dropped rule was 出典根拠の回. The PR check failed.
+  - When I rolled back to the previous one, there was nothing changed from the baseline. The three cases turned right and the passing rate became 1.00.
 - 気づき・疑問：
+  - On Phase 0, since we use TestModel, the reference vanished.
+  - On phase 0, we can realize the instruction has been changed, so we thought that we could save time and cost by omitting PRS without any changes.
+  - Q. This code only detects the format of rule changes, how about using the evaluate of changes in contents for PRs ?
