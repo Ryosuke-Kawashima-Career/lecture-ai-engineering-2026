@@ -65,7 +65,10 @@ index c332f82..42c5a15 100644
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
+- 取り組んだレベル：発展
 - やったこと：
+  - I commited `lectures/08/gate.yml``lectures/08/gate.yml`
+  - in `lec08-gate-test` branch, erase the line of STEP2 and created a PR in my fork and switched from `lec08-gate-test` to `lec08`.
+  - on the same branch I did `git revert --no-edit HEAD` and pushed and checked the changes, I did not merge the PR.
 - 結果：
 - 気づき・疑問：
